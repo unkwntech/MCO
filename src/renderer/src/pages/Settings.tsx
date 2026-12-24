@@ -24,6 +24,7 @@ import { applyTheme, getStoredTheme } from '../theme';
 import StatusSquare from '../components/StatusSquare';
 import EsiActivityPanel from '../components/EsiActivityPanel';
 import BridgePanel from '../components/BridgePanel';
+import LauncherSyncPanel from '../components/LauncherSyncPanel';
 import {
   BellIcon,
   ChevronIcon,
@@ -805,6 +806,8 @@ export default function Settings() {
       </div>
 
       <BridgePanel />
+
+      <LauncherSyncPanel />
 
       <EsiActivityPanel activity={esi} />
 

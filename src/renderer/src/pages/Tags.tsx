@@ -233,10 +233,12 @@ function TagCard({
   skills,
   skillNames,
   busy,
+  launcher,
   onRename,
   onSetColor,
   onRemove,
   onToggleMember,
+  onSetLauncherSync,
   onSaveRules,
 }: {
   tag: Tag;
@@ -244,10 +246,13 @@ function TagCard({
   skills: SkillOption[];
   skillNames: Map<number, string>;
   busy: boolean;
+  /** Launcher sync as a whole; null hides the option (unsupported here, or not known yet). */
+  launcher: { enabled: boolean } | null;
   onRename: (name: string) => void;
   onSetColor: (color: string | null) => void;
   onRemove: () => void;
   onToggleMember: (characterId: number, member: boolean) => void;
+  onSetLauncherSync: (enabled: boolean) => void;
   /** Resolves to how many characters the new rules tagged, or null when saving failed. */
   onSaveRules: (rules: TagSkillRule[]) => Promise<number | null>;
 }) {
@@ -334,6 +339,27 @@ function TagCard({
         Auto: {auto ? 'Yes' : 'No'}
       </p>
 
+      {launcher && (
+        <label
+          className="muted tag-auto"
+          title={
+            launcher.enabled
+              ? 'Keep a launch group for this tag in the EVE launcher. Unticking removes that group.'
+              : 'Takes effect once launcher sync is turned on in Settings → EVE launcher groups.'
+          }
+        >
+          <input
+            type="checkbox"
+            checked={tag.launcherSync}
+            disabled={busy}
+            onChange={(e) => onSetLauncherSync(e.target.checked)}
+            data-testid={`tag-launcher-sync-${tag.id}`}
+          />{' '}
+          Sync to launch group
+          {tag.launcherSync && !launcher.enabled && ' (sync is off in Settings)'}
+        </label>
+      )}
+
       {editingRules && (
         <TagRuleEditor
           tag={tag}
@@ -399,6 +425,10 @@ export default function Tags() {
     { onCharactersChanged: ['sync'] },
   );
   const { tags = [], roster = [], catalog = [] } = data ?? {};
+
+  // Separate from the page's data: finding out can take a moment, and tags should not wait for it.
+  const { data: launcherStatus } = useMcoData(() => mco.launcher.status());
+  const launcher = launcherStatus?.supported ? { enabled: launcherStatus.enabled } : null;
 
   const skillNames = useMemo(
     () => new Map(catalog.map((s) => [s.skillTypeId, s.name])),
@@ -514,10 +544,14 @@ export default function Tags() {
               skills={skills}
               skillNames={skillNames}
               busy={busy}
+              launcher={launcher}
               onRename={(name) => void run(() => mco.tags.rename(tag.id, name))}
               onSetColor={(color) => void run(() => mco.tags.setColor(tag.id, color))}
               onRemove={() => void removeTag(tag)}
               onToggleMember={(characterId, member) => toggleMember(tag.id, characterId, member)}
+              onSetLauncherSync={(enabled) =>
+                void run(() => mco.tags.setLauncherSync(tag.id, enabled))
+              }
               onSaveRules={(rules) => saveRules(tag.id, rules)}
             />
           ))}

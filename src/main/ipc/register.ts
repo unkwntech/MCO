@@ -9,6 +9,7 @@ import { registerCharacterChannels } from './channels/characters';
 import { registerCloneChannels } from './channels/clones';
 import { registerFitChannels } from './channels/fits';
 import { registerGroupChannels } from './channels/groups';
+import { registerLauncherChannels } from './channels/launcher';
 import { registerNotificationChannels } from './channels/notifications';
 import { registerPlanChannels } from './channels/plans';
 import { registerSdeChannels } from './channels/sde';
@@ -45,6 +46,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
   registerSystemChannels(getWindow);
   registerSettingsChannels(getWindow);
   registerBridgeChannels();
+  registerLauncherChannels();
 
   // A registrar that is declared but never called above wires nothing, and the
   // symptom is a page failing on invoke with "No handler registered" — far from

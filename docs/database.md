@@ -88,6 +88,7 @@ The profile's version is shown in Settings → About.
 | 40 | sde_skill_descriptions | `sde_skill_descriptions` |
 | 41 | tag_skill_rules | `tag_skill_rules`, `tag_rule_opt_outs` |
 | 42 | esi_bridge | `bridge_registrations`, `bridge_grants`, `characters.auth_source` |
+| 43 | tag_launcher_sync | `tags.launcher_sync` |
 
 ## Schema reference
 
@@ -247,7 +248,8 @@ Sync writes use a replace-all-rows-in-a-transaction pattern (`replaceSkills`,
 - **`tags`** + **`character_tags`** — character *capabilities* ("Is able to Cyno").
   Tag names are unique case-insensitively (`idx_tags_name` on `name COLLATE NOCASE`).
   See the Organization model section of [CLAUDE.md](../CLAUDE.md#organization-model) for
-  why groups and tags are deliberately separate concepts.
+  why groups and tags are deliberately separate concepts. `launcher_sync` (default 0)
+  picks the tags mirrored into EVE launcher launch groups.
 - **`tag_skill_rules`** — `(tag_id, skill_type_id, min_level 1..5)`: a tag's
   auto-assign rules. A character whose trained levels meet every rule of a tag is
   added to `character_tags` (one `INSERT … SELECT … HAVING COUNT(*)` in

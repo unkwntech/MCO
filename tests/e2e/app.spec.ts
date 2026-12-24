@@ -103,12 +103,25 @@ test('creates a capability tag that persists across restarts', async () => {
   await firstWindow.getByTestId('new-tag-input').fill('Cyno');
   await firstWindow.getByTestId('add-tag').click();
   await expect(firstWindow.getByTestId('tag-name-1')).toHaveValue('Cyno');
+  // Launcher sync exists on Windows only; a tag starts out of it.
+  const syncBox = firstWindow.getByTestId('tag-launcher-sync-1');
+  if (process.platform === 'win32') {
+    await expect(syncBox).not.toBeChecked();
+    await syncBox.click();
+    await expect(syncBox).toBeChecked();
+  } else {
+    await expect(syncBox).toHaveCount(0);
+  }
   await first.close();
 
   const second = await launchApp(userDataDir);
   const secondWindow = await second.firstWindow();
   await secondWindow.getByRole('link', { name: 'Tags' }).click();
   await expect(secondWindow.getByTestId('tag-name-1')).toHaveValue('Cyno');
+  if (process.platform === 'win32') {
+    await expect(secondWindow.getByTestId('tag-launcher-sync-1')).toBeChecked();
+    if (process.env['MCO_SHOT']) await secondWindow.screenshot({ path: process.env['MCO_SHOT'] });
+  }
   await second.close();
 });
 

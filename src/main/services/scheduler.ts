@@ -6,6 +6,7 @@ import { syncBlueprintCorps } from './blueprintService';
 import { refreshBridgeGrants } from './bridgeService';
 import { pruneDismissedNotifications } from '../db/repositories/notifications';
 import { runAutoBackupIfDue } from './backupService';
+import { startLauncherSync, stopLauncherSync } from './launcherSync';
 import { runPresenceNow, startLiveTracking, stopLiveTracking } from './liveTracking';
 import {
   checkCloneJumpReady,
@@ -226,6 +227,7 @@ export function startScheduler(getWindow: () => BrowserWindow | null): void {
   powerMonitor.on('resume', onResume);
   // The fast lane for online characters rides the scheduler's lifetime.
   startLiveTracking(getWindow);
+  startLauncherSync();
 }
 
 export function stopScheduler(): void {
@@ -242,6 +244,7 @@ export function stopScheduler(): void {
   intervalArmedAtMs = null;
   currentGetWindow = null;
   stopLiveTracking();
+  stopLauncherSync();
 }
 
 /** Run one sync sweep immediately (tray "Run sync now"). No-op if the scheduler is not running. */

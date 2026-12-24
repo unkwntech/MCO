@@ -16,6 +16,7 @@ import type {
   Fit,
   FitAnalysis,
   GroupDetail,
+  LauncherSyncStatus,
   LocationEntry,
   LoginResult,
   MercenaryBoard,
@@ -88,6 +89,7 @@ export const IpcChannel = {
   tagsRemoveMember: 'tags:removeMember',
   tagsRemoveMembers: 'tags:removeMembers',
   tagsSetSkillRules: 'tags:setSkillRules',
+  tagsSetLauncherSync: 'tags:setLauncherSync',
   sdeStatus: 'sde:status',
   sdeImport: 'sde:import',
   sdeCheckUpdate: 'sde:checkUpdate',
@@ -166,6 +168,9 @@ export const IpcChannel = {
   bridgeUseBridge: 'bridge:useBridge',
   bridgeUseSso: 'bridge:useSso',
   bridgeForgetSsoLogins: 'bridge:forgetSsoLogins',
+  launcherStatus: 'launcher:status',
+  launcherSetEnabled: 'launcher:setEnabled',
+  launcherSyncNow: 'launcher:syncNow',
 } as const;
 
 /** Any declared channel name — what the main/preload wrappers key on. */
@@ -362,6 +367,8 @@ export interface McoApi {
      * Rules are re-checked after every character sync.
      */
     setSkillRules: (tagId: number, rules: TagSkillRule[]) => Promise<number>;
+    /** Pick whether the EVE launcher sync gives this tag a launch group. */
+    setLauncherSync: (tagId: number, enabled: boolean) => Promise<void>;
   };
   sde: {
     status: () => Promise<SdeStatus>;
@@ -621,5 +628,13 @@ export interface McoApi {
     useSso: (characterIds: number[]) => Promise<{ switched: number; noLogin: number }>;
     /** Delete MCO's own SSO login for bridge characters; resolves to how many were removed. */
     forgetSsoLogins: (characterIds: number[]) => Promise<number>;
+  };
+  /** Mirrors the tags picked for it into the EVE launcher's launch groups (Windows, opt-in). */
+  launcher: {
+    status: () => Promise<LauncherSyncStatus>;
+    /** Turning it on syncs at once if the launcher is closed; turning it off leaves the groups. */
+    setEnabled: (enabled: boolean) => Promise<LauncherSyncStatus>;
+    /** Rejects while the launcher is running. */
+    syncNow: () => Promise<LauncherSyncStatus>;
   };
 }

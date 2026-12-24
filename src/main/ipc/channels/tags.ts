@@ -10,6 +10,7 @@ import {
   removeTagFromCharacters,
   renameTag,
   setTagColor,
+  setTagLauncherSync,
   setTagSkillRules,
 } from '../../db/repositories/tags';
 import { handle } from '../handle';
@@ -38,5 +39,8 @@ export function registerTagChannels(): void {
   );
   handle(IpcChannel.tagsSetSkillRules, (_event, tagId: number, rules: TagSkillRule[]) =>
     setTagSkillRules(tagId, rules),
+  );
+  handle(IpcChannel.tagsSetLauncherSync, (_event, tagId: number, enabled: boolean) =>
+    setTagLauncherSync(tagId, enabled),
   );
 }
